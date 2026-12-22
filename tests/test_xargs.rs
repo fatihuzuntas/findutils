@@ -226,6 +226,28 @@ fn xargs_max_args_lines_conflict() {
 }
 
 #[test]
+fn xargs_each_max_args_value_is_checked_against_replace() {
+    let warning = "xargs: warning: options --replace and --max-args/-n are mutually \
+                   exclusive, ignoring previous --replace value\n";
+
+    // -n4 overrides -I, and then -n1 applies.
+    ucmd()
+        .args(&["-I", "%%", "-n4", "-n1", "echo", "<%%>"])
+        .pipe_in("u v\n")
+        .succeeds()
+        .stdout_is("<%%> u\n<%%> v\n")
+        .stderr_is(warning);
+
+    // -n1 changes nothing after -I, but the -n4 after it does.
+    ucmd()
+        .args(&["-I", "%%", "-n1", "-n4", "echo", "<%%>"])
+        .pipe_in("u v\n")
+        .succeeds()
+        .stdout_is("<%%> u v\n")
+        .stderr_is(warning);
+}
+
+#[test]
 fn xargs_conflicting_options_warning_names_options() {
     ucmd()
         .args(&["-L3", "-n1"])
