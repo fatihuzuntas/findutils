@@ -406,6 +406,24 @@ fn files0_invalid_utf8_fails() {
 }
 
 #[test]
+#[cfg(unix)]
+fn files0_open_and_read_errors_name_the_file() {
+    ucmd()
+        .args(&["-files0-from", "./test_data"])
+        .fails_with_code(1)
+        .no_stdout()
+        .stderr_is("find: './test_data': read error: Is a directory\n");
+
+    ucmd()
+        .args(&["-files0-from", "./test_data/missing"])
+        .fails_with_code(1)
+        .no_stdout()
+        .stderr_is(
+            "find: cannot open './test_data/missing' for reading: No such file or directory\n",
+        );
+}
+
+#[test]
 fn files0_empty_pipe() {
     ucmd()
         .args(&["-files0-from", "-"])
